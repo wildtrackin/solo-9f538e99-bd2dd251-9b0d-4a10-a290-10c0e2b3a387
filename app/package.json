@@ -1,0 +1,12 @@
+{
+  "name": "chamber-changeover",
+  "version": "1.0.0",
+  "description": "Porous-core chamber changeover simulator (FV + Crank-Nicolson, zero-dependency ESM)",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node tests/validate.js",
+    "test:e2e": "node tests/e2e.mjs",
+    "start": "node web/server.js"
+  }
+}

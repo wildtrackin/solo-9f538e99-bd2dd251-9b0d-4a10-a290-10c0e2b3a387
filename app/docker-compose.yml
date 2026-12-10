@@ -1,0 +1,13 @@
+services:
+  changer:
+    build: .
+    image: chamber-changeover:latest
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    # The 64MiB budget in the spec governs the numerical solver, which runs in
+    # the browser and uses <4 MiB. This container is a static file server whose
+    # Node/V8 runtime baseline alone is ~42 MiB RSS, so the container is given
+    # headroom; no application computation happens here.
+    mem_limit: 96m
+    cpus: 1.0

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>多孔芯腔换料调配台</title>
+<link rel="stylesheet" href="/web/styles.css">
+</head>
+<body>
+<header>
+  <h1>多孔芯腔换料调配台</h1>
+  <div class="header-sub">有限体积 · Crank–Nicolson · 调和界面通量 · 最早期 τ* 二分判定</div>
+</header>
+
+<main>
+  <!-- 左栏：参数与配方 -->
+  <section class="panel" id="panel-left">
+    <h2>工艺参数</h2>
+    <div class="form-row">
+      <label>罐容量 W<sub>max</sub>
+        <input type="number" id="in-wmax" min="0" step="0.1" value="10">
+      </label>
+      <label>合格阈 ε (&gt;0)
+        <input type="number" id="in-eps" min="0" step="0.01" value="0.05">
+      </label>
+    </div>
+    <div class="form-row">
+      <label>网格
+        <select id="in-grid">
+          <option value="32">32 × 32</option>
+          <option value="64" selected>64 × 64（细判）</option>
+        </select>
+      </label>
+      <label>场显示
+        <select id="in-view">
+          <option value="current" selected>当前浓度场</option>
+          <option value="target">选中方平衡场 c_eq</option>
+        </select>
+      </label>
+    </div>
+
+    <h2>配方库 <span class="hint">(最多 8 方，u∈[0,10]²，在产方禁改删)</span></h2>
+    <table id="recipe-table">
+      <thead><tr><th>#</th><th>名称</th><th>u₁ (y&lt;½)</th><th>u₂</th><th>状态</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="form-row add-row">
+      <input type="text" id="in-rname" placeholder="名称(可选)" maxlength="12">
+      <input type="number" id="in-ru1" placeholder="u1" min="0" max="10" step="0.1">
+      <input type="number" id="in-ru2" placeholder="u2" min="0" max="10" step="0.1">
+      <button id="btn-add-recipe" class="btn">添方</button>
+    </div>
+
+    <h2>作业</h2>
+    <div class="form-row">
+      <label>预冲时长 τ ∈(0,5]
+        <input type="number" id="in-flush" min="0" max="5" step="0.1" value="1.2">
+      </label>
+      <button id="btn-flush" class="btn btn-warn">预冲（0 进料）</button>
+    </div>
+    <div class="form-row">
+      <label>换产目标
+        <select id="in-target"></select>
+      </label>
+      <button id="btn-change" class="btn btn-primary">换产</button>
+    </div>
+    <div class="form-row">
+      <button id="btn-clear-w" class="btn">清 W（保 c）</button>
+      <button id="btn-reset" class="btn btn-danger">复位</button>
+    </div>
+  </section>
+
+  <!-- 中栏：可视化与状态 -->
+  <section class="panel" id="panel-center">
+    <div class="canvas-wrap">
+      <canvas id="field-canvas" width="560" height="560"></canvas>
+      <div id="canvas-overlay" class="hidden">计算中…</div>
+    </div>
+    <div class="colorbar-row">
+      <span>低</span>
+      <canvas id="colorbar" width="300" height="14"></canvas>
+      <span>高</span>
+      <span id="colorbar-range" class="mono"></span>
+    </div>
+    <div class="stat-grid">
+      <div class="stat"><div class="stat-label">罐存量 W</div><div class="stat-value" id="st-w">0.000</div></div>
+      <div class="stat"><div class="stat-label">Wmax</div><div class="stat-value" id="st-wmax">10.000</div></div>
+      <div class="stat"><div class="stat-label">腔内存量 M</div><div class="stat-value" id="st-mass">0.000</div></div>
+      <div class="stat"><div class="stat-label">入口流量 q_in</div><div class="stat-value" id="st-qin">0.000</div></div>
+      <div class="stat"><div class="stat-label">出口流量 q_out</div><div class="stat-value" id="st-qout">0.000</div></div>
+      <div class="stat"><div class="stat-label">当前 max|c−c_eq|</div><div class="stat-value" id="st-norm">—</div></div>
+      <div class="stat"><div class="stat-label">在产方</div><div class="stat-value" id="st-current">无（空腔）</div></div>
+      <div class="stat"><div class="stat-label">守恒误差</div><div class="stat-value" id="st-masserr">—</div></div>
+    </div>
+  </section>
+
+  <!-- 右栏：日志 -->
+  <section class="panel" id="panel-right">
+    <h2>作业日志</h2>
+    <div id="log-box"></div>
+  </section>
+</main>
+
+<footer>
+  <span>边界：x=0 Robin 4(u−c) 分段进料 · x=1 Robin 4c 出料入罐 · 上下零通量 · 芯区 [¼,¾]² D=0.04 / 外 D=1</span>
+</footer>
+
+<script type="module" src="/web/app.js"></script>
+</body>
+</html>
